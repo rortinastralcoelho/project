@@ -128,7 +128,33 @@ elif menu_choice == "3. Cart Management (Hash Table)":
             st.divider()
             if st.button("Empty Cart"):
                 st.session_state.cart.clear()
-                st.rerun()        
+                st.rerun()
+                # --- FINAL CHECKOUT & PAYMENT ---
+            # --- FINAL CHECKOUT & PAYMENT ---
+        st.divider()
+        st.subheader("💳 Secure Payment")
+        
+        # ONLY calculate and show if cart is NOT empty
+        if st.session_state.cart:
+            total_price = 0
+            for item, qty in st.session_state.cart.items():
+                price = df.loc[df['product_name'] == item, 'price'].values[0]
+                total_price += (price * qty)
+            
+            st.write(f"**Total to Pay:** ${total_price:.2f}")
+            
+            payment_option = st.radio("Select Payment Method:", ["Credit Card", "UPI", "Net Banking"])
+            
+            if st.button("Pay Now"):
+                with st.spinner(f"Processing {payment_option} payment..."):
+                    import time
+                    time.sleep(2) 
+                    st.success("Payment Successful! Your order has been placed.")
+                    st.balloons()
+                    st.session_state.cart = {}
+                    st.rerun()
+        else:
+            st.write("Add items to your cart to proceed to payment.")        
 elif menu_choice == "4. Budget Optimizer (Knapsack DP)":
     st.subheader("💰 Smart Budget Optimizer")
     budget = st.number_input("Enter your maximum budget ($):", min_value=10, step=10, value=100)
